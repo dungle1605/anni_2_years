@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: anni-2-years-pixel-ludo
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start

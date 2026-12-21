@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2 Năm Bên Nhau • Pixel Ludo Movie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Pixelify+Sans:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Retro Pixel Header -->
+    <header class="top-bar pixel-box">
+      <div class="brand-group">
+        <span class="heart-badge" aria-hidden="true">♥</span>
+        <div>
+          <h1 id="headerTitle" class="pixel-title">2 Năm Bên Nhau</h1>
+          <p id="headerSubtitle" class="subtitle">730 Ngày Kỷ Niệm • Pixel Ludo Movie</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="mode-switch" role="tablist" aria-label="Chọn chế độ">
+          <button id="tabClipMode" class="pixel-btn btn-rose" type="button" role="tab" aria-selected="true">
+            🎬 Clip Kỷ Niệm
+          </button>
+          <button id="tabLudoMode" class="pixel-btn btn-cream" type="button" role="tab" aria-selected="false">
+            🎲 Tự Chơi Ludo
+          </button>
+        </div>
+        <button id="btnMusic" class="pixel-btn btn-cream" type="button" title="Bật/Tắt nhạc nền">
+          🎵 Nhạc: BẬT
+        </button>
+        <button id="btnSfx" class="pixel-btn btn-cream" type="button" title="Bật/Tắt hiệu ứng âm thanh">
+          🔊 SFX: BẬT
+        </button>
+        <button id="btnManagePhotos" class="pixel-btn btn-gold hidden" type="button">
+          🖼️ Quản lý 15 Ảnh
+        </button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: PIXEL CLIP CINEMA (Default) -->
+    <main id="clipView" class="clip-stage">
+      <section class="cinema-frame pixel-box" aria-label="Rạp chiếu Pixel Kỷ Niệm 2 Năm">
+        <div class="cinema-screen-wrap">
+          <canvas id="clipCanvas" width="1280" height="720"></canvas>
+
+          <div id="clipStartOverlay" class="clip-overlay">
+            <div class="overlay-card pixel-box">
+              <div class="overlay-badge">♥ KỶ NIỆM 2 NĂM YÊU NHAU ♥</div>
+              <h2 class="pixel-heading overlay-title">Hành Trình Pixel Ludo • 15 Mảnh Ghép</h2>
+              <p class="overlay-desc">
+                Cùng xem lại 15 khoảnh khắc từ Tháng 1 đến Tháng 12 qua ván Ludo tự động đậm chất 16-bit!
+              </p>
+              <button id="btnStartClipHero" class="pixel-btn btn-rose btn-large" type="button">
+                ▶ PHÁT CLIP KỶ NIỆM
+              </button>
+            </div>
+          </div>
+
+          <div id="clipToast" class="board-toast hidden" role="status" aria-live="polite"></div>
+        </div>
+
+        <!-- Video Player Controls -->
+        <div class="player-bar">
+          <div class="player-transport">
+            <button id="btnClipPlayPause" class="pixel-btn btn-rose" type="button">
+              ▶ Phát
+            </button>
+            <button id="btnClipRestart" class="pixel-btn btn-cream btn-sm" type="button" title="Phát lại từ đầu">
+              🔄 Từ đầu
+            </button>
+            <button id="btnClipSpeed" class="pixel-btn btn-cream btn-sm" type="button" title="Tốc độ phát">
+              ⏩ 1x
+            </button>
+            <button id="btnClipPixelFilter" class="pixel-btn btn-cream btn-sm" type="button" title="Chuyển ảnh sang hiệu ứng Pixel Art">
+              🎨 Ảnh Pixel: TẮT
+            </button>
+            <button id="btnRecordClip" class="pixel-btn btn-gold btn-sm" type="button" title="Tự động phát từ đầu và xuất file video .webm">
+              📹 Xuất Video
+            </button>
+          </div>
+
+          <div class="timeline-wrap">
+            <input
+              id="clipScrubber"
+              class="clip-scrubber"
+              type="range"
+              min="0"
+              max="100"
+              step="0.05"
+              value="0"
+              aria-label="Thanh thời gian clip"
+            />
+            <span id="clipTimeLabel" class="time-label">00:00 / 00:00</span>
+          </div>
+        </div>
+
+        <!-- Chapter Strip -->
+        <div class="chapters-strip" id="chapterStrip" aria-label="Danh sách phân đoạn"></div>
+      </section>
+    </main>
+
+    <!-- VIEW 2: PLAYABLE LUDO GAME -->
+    <main id="ludoView" class="arena hidden">
+      <section class="board-stage pixel-box" aria-label="Bàn cờ Ludo Kỷ Niệm">
+        <div class="canvas-frame">
+          <canvas id="ludoCanvas" width="480" height="480"></canvas>
+          <div id="boardToast" class="board-toast hidden" role="status" aria-live="polite"></div>
+        </div>
+        <div class="board-legend">
+          <span>★ Ô An Toàn</span>
+          <span>♥ Ô Kỷ Niệm (1 → 15)</span>
+          <button id="btnNewGame" class="pixel-btn btn-cream btn-sm" type="button">⚙️ Cài đặt ván mới</button>
+        </div>
+      </section>
+
+      <aside class="side-panel">
+        <section class="turn-card pixel-box">
+          <div class="turn-header">
+            <span class="turn-label">LƯỢT HIỆN TẠI</span>
+            <span id="turnBadge" class="turn-badge">Anh ❤️</span>
+          </div>
+
+          <div class="dice-row">
+            <div id="pixelDice" class="pixel-dice" aria-label="Xúc xắc">
+              <div class="dice-face" data-val="6">
+                <span></span><span></span><span></span>
+                <span></span><span></span><span></span>
+                <span></span><span></span><span></span>
+              </div>
+            </div>
+
+            <div class="dice-controls">
+              <button id="btnRoll" class="pixel-btn btn-rose btn-large" type="button">
+                🎲 TUNG XÚC XẮC
+              </button>
+              <p id="actionHint" class="action-hint">
+                Nhấn Tung hoặc phím Space để bắt đầu!
+              </p>
+            </div>
+          </div>
+
+          <div id="playerCards" class="player-cards"></div>
+        </section>
+
+        <section class="album-card pixel-box">
+          <div class="album-header">
+            <div>
+              <h2 class="pixel-heading">📸 Sổ Tay 15 Kỷ Niệm</h2>
+              <p id="albumProgressText" class="album-sub">Đã mở khóa: 0 / 15 • Hoàn thành ván để mở toàn bộ</p>
+            </div>
+            <button id="btnOpenVictory" class="pixel-btn btn-gold btn-sm hidden" type="button">
+              🏆 Thư 2 Năm
+            </button>
+          </div>
+          <div id="albumGrid" class="album-grid"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Modal 1: Setup / New Game -->
+  <div id="setupModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <div class="modal-card pixel-box modal-md">
+      <div class="modal-head">
+        <h2 id="setupTitle" class="pixel-heading">🎮 Thiết Lập Ván Cờ Kỷ Niệm</h2>
+        <button class="modal-close pixel-btn btn-cream btn-sm" data-close="setupModal" type="button">✕</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-row">
+          <label for="setupMode">Chế độ chơi</label>
+          <select id="setupMode" class="pixel-input">
+            <option value="2p_couple">2 Người Chơi (Anh ❤️ vs Em 💙)</option>
+            <option value="2p_bot">1 Người vs Bot Yêu Thương 🤖</option>
+            <option value="4p_party">4 Người Chơi (Đầy Đủ 4 Góc)</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label for="setupRuleset">Luật xuất phát</label>
+          <select id="setupRuleset" class="pixel-input">
+            <option value="cozy">Cozy Kỷ Niệm (Ra 1 hoặc 6 được xuất quân)</option>
+            <option value="classic">Truyền Thống (Chỉ ra 6 mới xuất quân)</option>
+          </select>
+        </div>
+
+        <div id="setupPlayersContainer" class="setup-players"></div>
+      </div>
+
+      <div class="modal-foot">
+        <button id="btnStartConfiguredGame" class="pixel-btn btn-rose btn-large" type="button">
+          ♥ Bắt Đầu Hành Trình 2 Năm!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Memory Polaroid Reveal -->
+  <div id="memoryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="memoryModalTitle">
+    <div class="modal-card pixel-box modal-polaroid">
+      <div class="modal-head">
+        <span id="memoryTag" class="memory-pill">KỶ NIỆM #1</span>
+        <button class="modal-close pixel-btn btn-cream btn-sm" data-close="memoryModal" type="button">✕</button>
+      </div>
+
+      <div class="polaroid-frame">
+        <div class="polaroid-photo-wrap">
+          <img id="memoryPhotoImg" src="" alt="Ảnh kỷ niệm" />
+        </div>
+        <div class="polaroid-meta">
+          <div class="polaroid-date" id="memoryDate">Tháng 1</div>
+          <h3 id="memoryModalTitle" class="polaroid-title">Kỷ Niệm</h3>
+          <p id="memoryCaption" class="polaroid-caption"></p>
+        </div>
+      </div>
+
+      <div id="memoryBonusBanner" class="bonus-banner hidden">
+        ✨ Lần đầu mở khóa! Tặng bạn Khiên Trái Tim &amp; +1 lượt tung xúc xắc!
+      </div>
+
+      <div class="modal-foot space-between">
+        <div class="nav-pair">
+          <button id="btnPrevMemory" class="pixel-btn btn-cream btn-sm" type="button">◀ Trước</button>
+          <button id="btnNextMemory" class="pixel-btn btn-cream btn-sm" type="button">Sau ▶</button>
+        </div>
+        <button class="pixel-btn btn-rose" data-close="memoryModal" type="button">
+          Tiếp Tục ♥
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Hidden Photo & Story Manager (?admin=1) -->
+  <div id="managerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="managerTitle">
+    <div class="modal-card pixel-box modal-lg">
+      <div class="modal-head">
+        <h2 id="managerTitle" class="pixel-heading">🖼️ Quản Lý 15 Ảnh &amp; Lời Nhắn Kỷ Niệm</h2>
+        <button class="modal-close pixel-btn btn-cream btn-sm" data-close="managerModal" type="button">✕</button>
+      </div>
+
+      <div class="manager-toolbar">
+        <div class="dropzone" id="bulkDropzone">
+          <p>
+            Ảnh được nạp tự động từ <code>assets/photos/</code>. Bạn có thể thay thế nhanh hoặc chỉnh sửa lời nhắn tại đây.
+          </p>
+          <label class="pixel-btn btn-gold" for="bulkFileInput">
+            📁 Chọn Nhiều Ảnh
+          </label>
+          <input id="bulkFileInput" type="file" accept="image/*" multiple hidden />
+        </div>
+
+        <div class="anniv-fields">
+          <div class="form-row">
+            <label for="cfgTitle">Tiêu đề kỷ niệm</label>
+            <input id="cfgTitle" class="pixel-input" type="text" />
+          </div>
+          <div class="form-row">
+            <label for="cfgSubtitle">Phụ đề</label>
+            <input id="cfgSubtitle" class="pixel-input" type="text" />
+          </div>
+          <div class="form-row full">
+            <label for="cfgWinLetter">Thư chúc mừng cuối clip / khi về đích</label>
+            <textarea id="cfgWinLetter" class="pixel-input" rows="2"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div id="managerList" class="manager-list"></div>
+
+      <div class="modal-foot space-between">
+        <button id="btnExportJson" class="pixel-btn btn-cream" type="button">
+          💾 Tải File memories.js
+        </button>
+        <button id="btnSaveManager" class="pixel-btn btn-rose" type="button">
+          ✓ Lưu Thay Đổi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: 2-Year Anniversary Victory Celebration -->
+  <div id="victoryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victoryTitle">
+    <div class="modal-card pixel-box modal-lg victory-card">
+      <div class="modal-head">
+        <h2 id="victoryTitle" class="pixel-heading">🏆 Chúc Mừng Kỷ Niệm 2 Năm Yêu Nhau!</h2>
+        <button class="modal-close pixel-btn btn-cream btn-sm" data-close="victoryModal" type="button">✕</button>
+      </div>
+
+      <div class="victory-banner">
+        <div id="victoryWinnerTag" class="victory-winner">❤️ Anh đã về đích đầu tiên!</div>
+        <p id="victoryLetter" class="victory-letter"></p>
+      </div>
+
+      <h3 class="pixel-heading">🎞️ Khoảnh Khắc 2 Năm Của Tụi Mình</h3>
+      <div id="victoryGallery" class="victory-gallery"></div>
+
+      <div class="modal-foot space-between">
+        <button id="btnReplayFromVictory" class="pixel-btn btn-gold" type="button">
+          🔄 Chơi Lại Ván Mới
+        </button>
+        <button class="pixel-btn btn-rose" data-close="victoryModal" type="button">
+          Ngắm Bàn Cờ ♥
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

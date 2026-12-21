@@ -1,0 +1,10 @@
+{
+  "name": "anni-2-years-pixel-ludo",
+  "version": "1.0.0",
+  "description": "2-Year Anniversary 2D Pixel Art Ludo Game with 15 Memory Photos (T_1 to T_15)",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js"
+  }
+}
