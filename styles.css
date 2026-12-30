@@ -566,7 +566,7 @@ body {
 
 .album-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 8px;
 }
 
@@ -742,7 +742,28 @@ body {
 .polaroid-photo-wrap img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+}
+
+.sub-photo-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.sub-photo-count {
+  font-family: var(--font-pixel);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.sub-photo-note {
+  margin: 0 0 6px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--rose-dark);
 }
 
 .polaroid-meta {
@@ -869,7 +890,7 @@ body {
 
 .victory-gallery {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 8px;
 }
 

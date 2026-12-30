@@ -1,165 +1,261 @@
-// Danh sách 15 kỷ niệm gắn trực tiếp với 15 tấm ảnh thật trong assets/photos/
-// Bạn có thể chỉnh tiêu đề, ngày tháng, lời nhắn và bức thư cuối clip ngay tại đây!
+// Danh sách 16 chương kỷ niệm (55 ảnh) với lời kể trau chuốt từ các mô tả trong assets/photos/
 
 export const ANNIVERSARY_CONFIG = {
   title: '2 Năm Bên Nhau',
-  subtitle: '730 Ngày Kỷ Niệm • Pixel Ludo Movie',
+  subtitle: 'Hành Trình Pixel Ludo • 16 Chương Ký Ức',
   coupleTag: 'Anh ❤️ Em',
-  introLine: 'Từ một ván Ludo nhỏ xinh, tụi mình cùng lật mở 15 mảnh ghép ký ức suốt chặng đường 2 năm...',
+  introLine:
+    'Hai năm trôi qua thật nhanh với biết bao khoảnh khắc dịu dàng — từ những ngày sum vầy đầu năm đến lúc tiễn em sang Ý. Cùng lật mở 16 chương ký ức của tụi mình nhé ♥',
   winLetterTitle: 'Chúc Mừng Kỷ Niệm 2 Năm Yêu Nhau!',
   winLetterBody:
-    '730 ngày trôi qua thật rực rỡ khi có nhau bên cạnh. Từ buổi xem concert Tổ Quốc Trong Tim ở rạp chiếu phim, cái Tết ấm áp, những chuyến đi Phước Hải, Hội An, Phương Nam, Biên Hòa đến Đà Lạt mộng mơ — cảm ơn vì đã luôn nắm tay nhau đi qua từng ô kỷ niệm. Chúc cho hành trình phía trước của tụi mình sẽ còn thật nhiều chuyến đi và tiếng cười mới!'
+    'Hai năm bên nhau là những tháng ngày đầy ắp kỷ niệm không quên: từ Tết sum vầy, những mùa cưới rộn ràng, các buổi triển lãm, vở ballet Cinderella, chuyến ga Ba Son tung đồng xu, tiếng đàn ở triển lãm hoa, đến phút tiễn em tại Tân Sơn Nhất và hành trình yêu xa Việt Nam – Italia. Dù khoảng cách có xa đến đâu, hai trái tim vẫn luôn chung một nhịp. Chúc tụi mình luôn bình an và sớm ngày sum vầy!'
 };
 
 export const DEFAULT_MEMORIES = [
   {
-    id: 'T_1',
+    id: 'M_1',
     index: 1,
-    filename: 'T1_ToQuocTrongTim_Concert_Cinema.JPG',
-    date: 'Tháng 1 • Concert Cinema',
-    title: 'Tổ Quốc Trong Tim — Rạp Chiếu Phim',
-    caption: 'Cùng nhau xem concert Tổ Quốc Trong Tim ngay tại rạp chiếu phim — vừa rộn ràng tự hào, vừa thật ấm áp khi ngồi cạnh nhau.',
-    sceneTheme: 'concert_cinema',
-    color: '#FF4D6D'
+    date: 'Tất niên 2025 – Tân niên 2026',
+    title: 'Tất Niên & Tân Niên Sum Vầy',
+    caption:
+      'Cùng gia đình và bạn bè của em khép lại năm cũ 2025 thật ấm áp, mở ra năm mới 2026 rộn ràng tiếng cười và bình yên.',
+    sceneTheme: 'tet',
+    color: '#FF4D6D',
+    photos: [
+      { filename: 'TatNien_NamMoi_1.JPG' },
+      { filename: 'TatNien_NamMoi_2.JPG' },
+      { filename: 'TatNien_NamMoi_3.JPG' },
+      { filename: 'TatNien_NamMoi_4.JPG' },
+      { filename: 'TatNien_NamMoi_4_1.JPG' },
+      { filename: 'TatNien_NamMoi_5.JPG' },
+      { filename: 'TatNien_NamMoi_6.JPG' }
+    ]
   },
   {
-    id: 'T_2',
+    id: 'M_2',
     index: 2,
-    filename: 'T1_Tet.JPEG',
-    date: 'Tháng 1 • Tết Sum Vầy',
-    title: 'Sắc Xuân Đầu Năm',
-    caption: 'Không khí Tết rộn ràng, cùng nhau lưu giữ những khung hình đầu xuân thật bình yên.',
-    sceneTheme: 'tet',
-    color: '#FF4D6D'
+    date: '03/2025 – 04/2026',
+    title: 'Những Mùa Cưới Cùng Bé Yêu',
+    caption:
+      'Tay trong tay đi dự những ngày vui của người thân thương — ngắm hạnh phúc của mọi người và thầm mong tụi mình cũng mãi bền lâu như thế.',
+    sceneTheme: 'wedding',
+    color: '#FF6B8B',
+    photos: [
+      { filename: 'Wedding_1.jpg', note: 'Cuối 03/2025 • Đám cưới bạn cũ của em' },
+      { filename: 'Wedding_2.JPG', note: '07/02/2026 • Đám cưới cô giáo ở Cần Thơ' },
+      { filename: 'Wedding_4.jpeg', note: '04/04/2026 • Đám cưới Toàn và Thục' }
+    ]
   },
   {
-    id: 'T_3',
+    id: 'M_3',
     index: 3,
-    filename: 'T1_Tet_2.JPEG',
-    date: 'Tháng 1 • Du Xuân',
-    title: 'Ngày Tết Ấm Áp',
-    caption: 'Thêm một tấm ảnh xuân nữa — chỉ cần có nhau là ngày nào cũng như mùng Một Tết.',
-    sceneTheme: 'tet',
-    color: '#F59E0B'
+    date: '21/03/2026',
+    title: 'Ngọt Ngào Tặng Bông Hoa Của Anh',
+    caption: 'Một chút ngọt ngào nho nhỏ dành riêng cho bông hoa xinh đẹp nhất trong lòng anh.',
+    sceneTheme: 'flowers',
+    color: '#FF8FA3',
+    photos: [
+      { filename: '21_Mar_2026.JPG' },
+      { filename: '21_Mar_2026_2.JPG' }
+    ]
   },
   {
-    id: 'T_4',
+    id: 'M_4',
     index: 4,
-    filename: 'T4_PhuocHai_Trip.JPEG',
-    date: 'Tháng 4 • Phước Hải',
-    title: 'Vi Vu Biển Phước Hải',
-    caption: 'Gió biển mát rượi, tiếng sóng rì rào và chuyến đi trốn phố đầy tiếng cười của hai đứa.',
-    sceneTheme: 'beach',
-    color: '#4EA8DE'
+    date: '03/05/2026',
+    title: 'Thôi Nôi Bơ & Đám Cưới Anh Hai',
+    caption:
+      'Một ngày tháng Năm ngập tràn niềm vui: chúc mừng thôi nôi bé Bơ và chung vui ngày trọng đại của anh hai em.',
+    sceneTheme: 'wedding',
+    color: '#F59E0B',
+    photos: [
+      { filename: 'Wedding_2_03_May_2026_2.JPG' },
+      { filename: 'Wedding_3_03_May_2026_1.JPG' },
+      { filename: 'Wedding_3_03_May_2026_3.JPG' },
+      { filename: 'Wedding_3_03_May_2026_4.JPG' },
+      { filename: 'Wedding_3_03_May_2026_5.JPG' },
+      { filename: 'Wedding_3_03_May_2026_6.JPG' },
+      { filename: 'Wedding_3_03_May_2026_7.JPG' }
+    ]
   },
   {
-    id: 'T_5',
+    id: 'M_5',
     index: 5,
-    filename: 'T4_SinhNhatEm.JPEG',
-    date: 'Tháng 4 • Sinh Nhật Em',
-    title: 'Chúc Mừng Sinh Nhật Em',
-    caption: 'Ánh nến lung linh và điều ước nhỏ bé: mong em lúc nào cũng rạng rỡ và hạnh phúc như hôm nay.',
-    sceneTheme: 'birthday',
-    color: '#FF8FA3'
+    date: '09/05/2026',
+    title: 'Triển Lãm Nam Sử Họa Kiếng & Đồ Chơi',
+    caption:
+      'Cùng nhau ghé thăm triển lãm Nam Sử Họa Kiếng để hiểu thêm về trang phục, lịch sử dân tộc, rồi lại thích thú dạo quanh triển lãm đồ chơi.',
+    sceneTheme: 'museum',
+    color: '#E76F51',
+    photos: [
+      { filename: '09_May_2026_1.JPG' },
+      { filename: '09_May_2026_2.JPG' },
+      { filename: '09_May_2026_3.JPG' },
+      { filename: '09_May_2026_4.JPG' }
+    ]
   },
   {
-    id: 'T_6',
+    id: 'M_6',
     index: 6,
-    filename: 'T4_SuKien.JPEG',
-    date: 'Tháng 4 • Sự Kiện',
-    title: 'Khoảnh Khắc Đặc Biệt',
-    caption: 'Cùng nhau xuất hiện thật chỉn chu trong một dịp thật đáng nhớ của tháng Tư.',
-    sceneTheme: 'event',
-    color: '#B5179E'
+    date: '31/05/2026',
+    title: 'Đêm Ballet Cổ Tích Cinderella',
+    caption:
+      'Lần thứ hai cùng em đi xem ballet, nhưng là lần đầu đắm chìm trong giai điệu và vũ điệu cổ tích của vở kịch Cinderella.',
+    sceneTheme: 'ballet',
+    color: '#B5179E',
+    photos: [
+      { filename: '31_May_2026_1.JPG' },
+      { filename: '31_May_2026_2.JPG' },
+      { filename: '31_May_2026_3.JPG' }
+    ]
   },
   {
-    id: 'T_7',
+    id: 'M_7',
     index: 7,
-    filename: 'T5_SinhNhatAnh.JPEG',
-    date: 'Tháng 5 • Sinh Nhật Anh',
-    title: 'Chúc Mừng Sinh Nhật Anh',
-    caption: 'Thêm một tuổi mới, niềm vui lớn nhất vẫn là được thổi nến và đón sinh nhật bên cạnh nhau.',
-    sceneTheme: 'birthday',
-    color: '#3A86FF'
+    date: '13/06/2026',
+    title: 'Triển Lãm Bộ Công An & Nghệ Thuật SUN',
+    caption:
+      'Một ngày cuối tuần dạo qua cả triển lãm của Bộ Công An lẫn không gian nghệ thuật của SUN — đi đâu cùng em cũng thật mới mẻ.',
+    sceneTheme: 'museum',
+    color: '#3A86FF',
+    photos: [
+      { filename: '13_Jun_2026.JPG' },
+      { filename: '13_Jun_2026_2.JPG' },
+      { filename: '13_Jun_2026_3.JPG' },
+      { filename: '13_Jun_2026_4.JPG' }
+    ]
   },
   {
-    id: 'T_8',
+    id: 'M_8',
     index: 8,
-    filename: 'T7_HoiAn_Trip.JPG',
-    date: 'Tháng 7 • Hội An',
-    title: 'Phố Cổ Hội An Đèn Lồng',
-    caption: 'Những con phố vàng rực ánh đèn lồng và bước chân chậm rãi bên dòng sông Hoài thơ mộng.',
-    sceneTheme: 'hoian',
-    color: '#FF9F1C'
+    date: '20/06/2026',
+    title: 'Triển Lãm Tranh Trầm Tích',
+    caption:
+      'Chuyến ghé thăm triển lãm tranh trầm tích đầy ngẫu hứng, nhưng lại trở thành một buổi chiều dịu dàng và đáng nhớ biết bao.',
+    sceneTheme: 'museum',
+    color: '#2A9D8F',
+    photos: [
+      { filename: '20_Jun_2026_1.JPG' },
+      { filename: '20_Jun_2026_2.JPG' }
+    ]
   },
   {
-    id: 'T_9',
+    id: 'M_9',
     index: 9,
-    filename: 'T9_DaoNiuGuo_Anh.JPEG',
-    date: 'Tháng 9 • DaoNiuGuo',
-    title: 'DaoNiuGuo: Trải Nghiệm Mới (Anh)',
-    caption: 'Trải nghiệm mới của 2 đứa tại DaoNiuGuo — vừa thưởng thức món ngon vừa cười nói rôm rả.',
-    sceneTheme: 'hotpot',
-    color: '#E76F51'
+    date: '04/07/2026',
+    title: 'Lễ Hội Tại Đường Sách',
+    caption:
+      'Dạo bước giữa những gian hàng rộn ràng tại lễ hội Đường Sách — lưu giữ thêm một mảnh ghép bình yên của tháng Bảy.',
+    sceneTheme: 'roadtrip',
+    color: '#52B788',
+    photos: [
+      { filename: '04_July_2026.JPG' },
+      { filename: '04_July_2026_2.JPG' }
+    ]
   },
   {
-    id: 'T_10',
+    id: 'M_10',
     index: 10,
-    filename: 'T9_DaoNiuGuo_Em.JPEG',
-    date: 'Tháng 9 • DaoNiuGuo',
-    title: 'DaoNiuGuo: Trải Nghiệm Mới (Em)',
-    caption: 'Góc máy đáng yêu tại DaoNiuGuo — trải nghiệm mới nào có nhau cũng trở thành kỷ niệm thật vui.',
-    sceneTheme: 'hotpot',
-    color: '#F77F00'
+    date: '03/08/2026',
+    title: 'Chuyến Đi Ga Ba Son Từ Đồng Xu',
+    caption:
+      'Một chuyến đi hoàn toàn ngẫu hứng đến ga Ba Son chỉ bằng cú tung đồng xu — đôi khi chẳng cần lên kế hoạch, chỉ cần đi cùng nhau là đủ vui.',
+    sceneTheme: 'metro',
+    color: '#4EA8DE',
+    photos: [
+      { filename: '03_Aug_2026_1.JPG' },
+      { filename: '03_Aug_2026_2.JPG' },
+      { filename: '03_Aug_2026_3.JPG' },
+      { filename: '03_Aug_2026_4.JPG' }
+    ]
   },
   {
-    id: 'T_11',
+    id: 'M_11',
     index: 11,
-    filename: 'T9_PhuongNam_Trip.JPEG',
-    date: 'Tháng 9 • Phương Nam',
-    title: 'Kỷ Niệm Ngày Cưới Ba Mẹ',
-    caption: 'Chuyến đi thật đặc biệt cùng gia đình em nhân ngày kỷ niệm đám cưới của ba mẹ — vừa ấm áp, vừa hạnh phúc biết bao!',
-    sceneTheme: 'roadtrip',
-    color: '#52B788'
+    date: '21/08/2026',
+    title: 'Buổi Hẹn Tại Okko',
+    caption:
+      'Một buổi hẹn hò nhẹ nhàng tại Okko — ngồi lại thật lâu để tâm sự đủ điều cùng Annie và lưu giữ những nụ cười thật tự nhiên.',
+    sceneTheme: 'cafe',
+    color: '#F77F00',
+    photos: [
+      { filename: '21_Aug_2026_1.jpg' },
+      { filename: '21_Aug_2026_2.jpg' },
+      { filename: '21_Aug_2026_3.jpg' },
+      { filename: '21_Aug_2026_4.jpg' },
+      { filename: '21_Aug_2026_5.jpg' }
+    ]
   },
   {
-    id: 'T_12',
+    id: 'M_12',
     index: 12,
-    filename: 'T10_BienHoa_Trip.JPEG',
-    date: 'Tháng 10 • Biên Hòa',
-    title: 'Ghé Thăm Biên Hòa',
-    caption: 'Một chuyến đi ngắn ngày tháng Mười, nhẹ nhàng nhưng đầy ắp những khoảnh khắc dễ thương.',
-    sceneTheme: 'roadtrip',
-    color: '#2A9D8F'
+    date: '30/08/2026 • Quốc Khánh',
+    title: 'Kỳ Nghỉ Lễ Quốc Khánh Việt Nam',
+    caption:
+      'Những khoảnh khắc vui nhộn, rộn ràng bên bạn bè của em trong kỳ nghỉ lễ ngày Quốc Khánh Việt Nam.',
+    sceneTheme: 'fireworks',
+    color: '#FF9F1C',
+    photos: [
+      { filename: '30_Aug_2026.jpg' }
+    ]
   },
   {
-    id: 'T_13',
+    id: 'M_13',
     index: 13,
-    filename: 'T12_Dalat_Trip_1.JPG',
-    date: 'Tháng 12 • Đà Lạt (1)',
-    title: 'Đà Lạt Sương Mù',
-    caption: 'Thành phố ngàn hoa đón tụi mình bằng cái lạnh se sắt và những rừng thông xanh ngát.',
-    sceneTheme: 'dalat',
-    color: '#4895EF'
+    date: '05/09/2026',
+    title: 'Quán Cà Phê Ngắm Sông',
+    caption:
+      'Ngồi bên nhau ở tiệm cà phê ngắm dòng sông trôi lững lờ — chỉ còn tròn một tháng nữa là em chuẩn bị cho hành trình phương xa.',
+    sceneTheme: 'cafe',
+    color: '#4895EF',
+    photos: [
+      { filename: '05_Sep_2026_1.jpg' },
+      { filename: '05_Sep_2026_2.jpg' }
+    ]
   },
   {
-    id: 'T_14',
+    id: 'M_14',
     index: 14,
-    filename: 'T12_Dalat_Trip_2.JPG',
-    date: 'Tháng 12 • Đà Lạt (2)',
-    title: 'Đà Lạt Mộng Mơ',
-    caption: 'Giữa tiết trời se lạnh cuối năm, cái nắm tay ở Đà Lạt bỗng ấm áp hơn bao giờ hết.',
-    sceneTheme: 'dalat',
-    color: '#7209B7'
+    date: '20/09/2026',
+    title: 'Triển Lãm Hoa & Tiếng Đàn Của Em',
+    caption:
+      'Giữa không gian ngập tràn sắc hoa, được lắng nghe tiếng đàn siêu hay và đầy cảm xúc của em — khoảnh khắc khiến anh nhớ mãi không quên.',
+    sceneTheme: 'flowers',
+    color: '#F72585',
+    photos: [
+      { filename: '20_Sep_2026_1.jpg' },
+      { filename: '20_Sep_2026_2.jpg' },
+      { filename: '20_Sep_2026_3.jpg' },
+      { filename: '20_Sep_2026_4.jpg' },
+      { filename: '20_Sep_2026_5.jpg' }
+    ]
   },
   {
-    id: 'T_15',
+    id: 'M_15',
     index: 15,
-    filename: 'T12_Dalat_Trip_3.JPG',
-    date: 'Tháng 12 • Đà Lạt (3)',
-    title: 'Khép Lại Năm Thật Đẹp',
-    caption: 'Chạm mốc 2 năm yêu nhau bằng thật nhiều thương nhớ — và hành trình mãi về sau mới chỉ bắt đầu!',
+    date: '05/10/2026',
+    title: 'Sân Bay Tân Sơn Nhất • Ngày Tiễn Em',
+    caption:
+      'Bức ảnh kỷ niệm tại sân bay Tân Sơn Nhất trước giờ em lên đường sang Ý du học — vừa tự hào, vừa lưu luyến chẳng muốn rời.',
+    sceneTheme: 'airport',
+    color: '#7209B7',
+    photos: [
+      { filename: '05_Oct_2026.JPEG' }
+    ]
+  },
+  {
+    id: 'M_16',
+    index: 16,
+    date: 'Tháng 12/2026',
+    title: 'Yêu Xa Việt Nam – Italia',
+    caption:
+      'Một chút ngẫu hứng đáng yêu giữa những ngày yêu xa Việt Nam – Italia. Dù lệch múi giờ và cách nửa vòng Trái Đất, hai trái tim vẫn luôn hướng về nhau.',
     sceneTheme: 'dalat',
-    color: '#FF4D6D'
+    color: '#FF4D6D',
+    photos: [
+      { filename: 'Dec_2026.jpg' },
+      { filename: 'Dec_2026_2.jpg' },
+      { filename: 'Dec_2026_3.jpg' }
+    ]
   }
 ];

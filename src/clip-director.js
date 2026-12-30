@@ -3,12 +3,13 @@ import {
   rollDice,
   moveToken,
   getBoardCoordForToken,
-  GOAL_PROGRESS
+  GOAL_PROGRESS,
+  TOTAL_MEMORIES
 } from './ludo-engine.js';
 
 /**
  * Generates a deterministic, chronological Pixel Ludo Movie timeline
- * connecting all 15 uploaded memories (T1 -> T12) with genuine Ludo rolls & hops.
+ * connecting all 16 chapters (55 uploaded photos) with genuine Ludo rolls & hops.
  */
 export function buildClipTimeline(memories, config) {
   const state = createGameState({
@@ -33,16 +34,16 @@ export function buildClipTimeline(memories, config) {
     endTime: cursor + introDuration,
     duration: introDuration,
     title: config.title || '2 Năm Bên Nhau',
-    subtitle: config.subtitle || '730 Ngày Kỷ Niệm',
+    subtitle: config.subtitle || 'Hành Trình Kỷ Niệm',
     caption:
       config.introLine ||
-      'Từ một ván Ludo nhỏ xinh, tụi mình cùng lật mở 15 mảnh ghép ký ức suốt chặng đường 2 năm...',
+      'Cùng lật mở 16 chương ký ức qua ván Ludo kỷ niệm 2 năm!',
     ludoState: cloneState(state)
   });
   cursor += introDuration;
 
   // Scripted Ludo turns so Red (Anh) hits #1..#8 (indices 3..25)
-  // and Yellow (Em) hits #9..#15 (indices 29..49) in strict chronological order!
+  // and Yellow (Em) hits #9..#16 (indices 29..51) in strict chronological order!
   const memoryMoveScript = [
     // #1..#8 unlocked by Red (Anh)
     { memoryIndex: 1, playerColor: 'red', preMoves: [{ color: 'red', token: 0, roll: 1 }], roll: 3, token: 0 },
@@ -53,18 +54,18 @@ export function buildClipTimeline(memories, config) {
     { memoryIndex: 6, playerColor: 'red', preMoves: [], roll: 3, token: 0 },
     { memoryIndex: 7, playerColor: 'red', preMoves: [], roll: 4, token: 0 },
     { memoryIndex: 8, playerColor: 'red', preMoves: [], roll: 2, token: 0 },
-    // #9..#15 unlocked by Yellow (Em)
+    // #9..#16 unlocked by Yellow (Em)
     { memoryIndex: 9, playerColor: 'yellow', preMoves: [], roll: 3, token: 0 },
     { memoryIndex: 10, playerColor: 'yellow', preMoves: [], roll: 3, token: 0 },
     { memoryIndex: 11, playerColor: 'yellow', preMoves: [], roll: 4, token: 0 },
     { memoryIndex: 12, playerColor: 'yellow', preMoves: [], roll: 2, token: 0 },
     { memoryIndex: 13, playerColor: 'yellow', preMoves: [], roll: 4, token: 0 },
     { memoryIndex: 14, playerColor: 'yellow', preMoves: [], roll: 3, token: 0 },
-    { memoryIndex: 15, playerColor: 'yellow', preMoves: [], roll: 4, token: 0 }
+    { memoryIndex: 15, playerColor: 'yellow', preMoves: [], roll: 4, token: 0 },
+    { memoryIndex: 16, playerColor: 'yellow', preMoves: [], roll: 2, token: 0 }
   ];
 
   for (const step of memoryMoveScript) {
-    // Apply any silent setup moves (e.g., spawning onto start square)
     for (const pm of step.preMoves) {
       forceTurnTo(state, pm.color);
       rollDice(state, pm.roll);
@@ -94,7 +95,7 @@ export function buildClipTimeline(memories, config) {
     }
 
     const mem = memories.find((m) => m.index === step.memoryIndex) || memories[step.memoryIndex - 1];
-    const ludoDuration = 2.1;
+    const ludoDuration = 2.0;
     segments.push({
       id: `ludo-${step.memoryIndex}`,
       chapterIndex: step.memoryIndex,
@@ -114,7 +115,14 @@ export function buildClipTimeline(memories, config) {
     });
     cursor += ludoDuration;
 
-    const photoDuration = 7.5;
+    const photoCount = Math.max(1, mem.photos?.length || 1);
+    const photoDuration =
+      photoCount === 1
+        ? 7.5
+        : photoCount === 2
+          ? 9.2
+          : Math.min(18.0, 3.2 + photoCount * 2.5);
+
     segments.push({
       id: `photo-${step.memoryIndex}`,
       chapterIndex: step.memoryIndex,
@@ -153,9 +161,10 @@ export function buildClipTimeline(memories, config) {
     getBoardCoordForToken({ color: 'red', index: 0, progress: p })
   );
 
+  const finaleChapter = TOTAL_MEMORIES + 1;
   segments.push({
     id: 'ludo-finale',
-    chapterIndex: 16,
+    chapterIndex: finaleChapter,
     type: 'ludo_turn',
     label: 'Về Đích',
     startTime: cursor,
@@ -175,7 +184,7 @@ export function buildClipTimeline(memories, config) {
   const finaleDuration = 14.0;
   segments.push({
     id: 'finale',
-    chapterIndex: 16,
+    chapterIndex: finaleChapter,
     type: 'finale',
     label: '2 Năm ♥',
     startTime: cursor,
@@ -190,7 +199,7 @@ export function buildClipTimeline(memories, config) {
   const chapters = [
     { chapterIndex: 0, title: 'Mở đầu', startTime: segments[0].startTime }
   ];
-  for (let i = 1; i <= 15; i++) {
+  for (let i = 1; i <= TOTAL_MEMORIES; i++) {
     const seg = segments.find((s) => s.id === `ludo-${i}`);
     const mem = memories[i - 1];
     chapters.push({
@@ -201,7 +210,7 @@ export function buildClipTimeline(memories, config) {
   }
   const finSeg = segments.find((s) => s.id === 'ludo-finale');
   chapters.push({
-    chapterIndex: 16,
+    chapterIndex: finaleChapter,
     title: '2 Năm ♥',
     startTime: finSeg.startTime
   });

@@ -20,7 +20,7 @@
         <span class="heart-badge" aria-hidden="true">♥</span>
         <div>
           <h1 id="headerTitle" class="pixel-title">2 Năm Bên Nhau</h1>
-          <p id="headerSubtitle" class="subtitle">730 Ngày Kỷ Niệm • Pixel Ludo Movie</p>
+          <p id="headerSubtitle" class="subtitle">Hành Trình Pixel Ludo • 16 Chương Ký Ức</p>
         </div>
       </div>
 
@@ -54,9 +54,9 @@
           <div id="clipStartOverlay" class="clip-overlay">
             <div class="overlay-card pixel-box">
               <div class="overlay-badge">♥ KỶ NIỆM 2 NĂM YÊU NHAU ♥</div>
-              <h2 class="pixel-heading overlay-title">Hành Trình Pixel Ludo • 15 Mảnh Ghép</h2>
+              <h2 class="pixel-heading overlay-title">Hành Trình Pixel Ludo • 16 Chương Ký Ức</h2>
               <p class="overlay-desc">
-                Cùng xem lại 15 khoảnh khắc từ Tháng 1 đến Tháng 12 qua ván Ludo tự động đậm chất 16-bit!
+                Cùng xem lại 55 khoảnh khắc đáng nhớ qua ván Ludo tự động đậm chất 16-bit — từ Tất niên 2025 đến những ngày yêu xa Việt Nam – Italia!
               </p>
               <button id="btnStartClipHero" class="pixel-btn btn-rose btn-large" type="button">
                 ▶ PHÁT CLIP KỶ NIỆM
@@ -116,7 +116,7 @@
         </div>
         <div class="board-legend">
           <span>★ Ô An Toàn</span>
-          <span>♥ Ô Kỷ Niệm (1 → 15)</span>
+          <span>♥ Ô Kỷ Niệm (1 → 16)</span>
           <button id="btnNewGame" class="pixel-btn btn-cream btn-sm" type="button">⚙️ Cài đặt ván mới</button>
         </div>
       </section>
@@ -153,8 +153,8 @@
         <section class="album-card pixel-box">
           <div class="album-header">
             <div>
-              <h2 class="pixel-heading">📸 Sổ Tay 15 Kỷ Niệm</h2>
-              <p id="albumProgressText" class="album-sub">Đã mở khóa: 0 / 15 • Hoàn thành ván để mở toàn bộ</p>
+              <h2 class="pixel-heading">📸 Sổ Tay 16 Chương Kỷ Niệm</h2>
+              <p id="albumProgressText" class="album-sub">Đã mở khóa: 0 / 16 • Hoàn thành ván để mở toàn bộ</p>
             </div>
             <button id="btnOpenVictory" class="pixel-btn btn-gold btn-sm hidden" type="button">
               🏆 Thư 2 Năm
@@ -215,9 +215,15 @@
         <div class="polaroid-photo-wrap">
           <img id="memoryPhotoImg" src="" alt="Ảnh kỷ niệm" />
         </div>
+        <div id="memorySubNav" class="sub-photo-nav hidden">
+          <button id="btnSubPrev" class="pixel-btn btn-cream btn-sm" type="button">◀ Ảnh trước</button>
+          <span id="memorySubCount" class="sub-photo-count">1 / 1</span>
+          <button id="btnSubNext" class="pixel-btn btn-cream btn-sm" type="button">Ảnh sau ▶</button>
+        </div>
         <div class="polaroid-meta">
           <div class="polaroid-date" id="memoryDate">Tháng 1</div>
           <h3 id="memoryModalTitle" class="polaroid-title">Kỷ Niệm</h3>
+          <p id="memorySubNote" class="sub-photo-note hidden"></p>
           <p id="memoryCaption" class="polaroid-caption"></p>
         </div>
       </div>

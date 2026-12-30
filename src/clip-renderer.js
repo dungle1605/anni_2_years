@@ -5,6 +5,7 @@ export const CLIP_W = 1280;
 export const CLIP_H = 720;
 const VW = 640;
 const VH = 360;
+const TOTAL_CHAPTERS = 16;
 
 // 12x16 cute pixel chibi character templates
 const CHIBI_SPRITE = [
@@ -37,6 +38,7 @@ export class PixelClipRenderer {
     this.pixelCache = new Map();
     this.chibiCache = new Map();
     this.pixelizePhotos = false;
+    this.finaleTileBounds = [];
   }
 
   setPixelizePhotos(enabled) {
@@ -252,7 +254,7 @@ export class PixelClipRenderer {
 
       ctx.fillStyle = '#9D174D';
       ctx.font = 'bold 11px "Pixelify Sans", monospace';
-      ctx.fillText(`MẢNH GHÉP ${segment.memoryIndex}/15 • ${segment.memory.date}`, px + 24, py + 225);
+      ctx.fillText(`CHƯƠNG ${segment.memoryIndex}/${TOTAL_CHAPTERS} • ${segment.memory.date}`, px + 24, py + 225);
       ctx.fillStyle = '#2D1B2E';
       ctx.font = 'bold 13px "Pixelify Sans", monospace';
       ctx.fillText(segment.memory.title.slice(0, 26), px + 24, py + 248);
@@ -260,29 +262,39 @@ export class PixelClipRenderer {
 
     // Progress bar at bottom of panel
     const doneCount = segment.isGoalRush
-      ? 15
+      ? TOTAL_CHAPTERS
       : localProgress > 0.88
         ? segment.memoryIndex
         : Math.max(0, segment.memoryIndex - 1);
     ctx.fillStyle = '#6D4C5E';
     ctx.font = 'bold 11px "Pixelify Sans", monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(`Tiến trình kỷ niệm: ${doneCount} / 15`, px + pw / 2, py + 286);
+    ctx.fillText(`Tiến trình kỷ niệm: ${doneCount} / ${TOTAL_CHAPTERS}`, px + pw / 2, py + 286);
 
     ctx.fillStyle = '#E8D5DE';
     ctx.fillRect(px + 20, py + 296, pw - 40, 8);
     ctx.fillStyle = '#FF4D6D';
-    ctx.fillRect(px + 20, py + 296, Math.round(((pw - 40) * doneCount) / 15), 8);
+    ctx.fillRect(px + 20, py + 296, Math.round(((pw - 40) * doneCount) / TOTAL_CHAPTERS), 8);
   }
 
   renderPhotoScene(ctx, segment, localTime, localProgress, t) {
     const mem = segment.memory;
     this.drawBackdrop(ctx, mem.sceneTheme || 'night_sky', t);
 
-    // Smooth Polaroid entrance slide & pop
-    const enterP = Math.min(1, localProgress / 0.16);
+    // Multi-photo slideshow inside the chapter
+    const photos = mem.photos && mem.photos.length ? mem.photos : [{ imageElement: mem.imageElement, note: '' }];
+    const count = photos.length;
+    const perPhotoDur = segment.duration / count;
+    const subIndex = Math.min(count - 1, Math.floor(localTime / perPhotoDur));
+    const subLocalTime = localTime - subIndex * perPhotoDur;
+    const activePhoto = photos[subIndex] || photos[0];
+    const activeImg = activePhoto.imageElement || mem.imageElement;
+
+    // Smooth Polaroid entrance slide & subtle bounce on photo switch
+    const enterP = Math.min(1, localProgress / 0.12);
     const easeOut = 1 - Math.pow(1 - enterP, 3);
-    const slideY = (1 - easeOut) * 28;
+    const switchPop = subLocalTime < 0.25 ? (1 - subLocalTime / 0.25) * 6 : 0;
+    const slideY = (1 - easeOut) * 26 + switchPop;
 
     // Left: Retro Pixel Polaroid Frame
     const polX = 34;
@@ -301,33 +313,61 @@ export class PixelClipRenderer {
     ctx.fillStyle = '#241427';
     ctx.fillRect(imgX, imgY, imgW, imgH);
 
-    // Draw real photo (with pixel-mosaic transition in first 0.7s, or full pixel filter if toggled)
-    if (mem.imageElement) {
-      const mosaicDone = localTime >= 0.7;
+    // Draw active photo (with pixel-mosaic reveal in first 0.55s of each photo, or full pixel filter)
+    if (activeImg && activeImg.complete && activeImg.naturalWidth > 0) {
+      const mosaicDone = subLocalTime >= 0.55;
       let pixelLevel = 0;
       if (this.pixelizePhotos) {
-        pixelLevel = 120; // crisp 16-bit pixel art photo mode
+        pixelLevel = 120;
       } else if (!mosaicDone) {
-        // 24px -> 48px -> 96px -> full crisp
-        pixelLevel = Math.round(28 + (localTime / 0.7) * 90);
+        pixelLevel = Math.round(28 + (subLocalTime / 0.55) * 90);
       }
-      this.drawPhotoInBox(ctx, mem.imageElement, imgX, imgY, imgW, imgH, pixelLevel, mem.index);
+      this.drawPhotoInBox(
+        ctx,
+        activeImg,
+        imgX,
+        imgY,
+        imgW,
+        imgH,
+        pixelLevel,
+        `${mem.index}-${subIndex}`
+      );
+    } else {
+      ctx.fillStyle = '#FFF3C4';
+      ctx.font = 'bold 11px "Pixelify Sans", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Đang tải ảnh...', imgX + imgW / 2, imgY + imgH / 2);
     }
 
     ctx.strokeStyle = '#2D1B2E';
     ctx.lineWidth = 2;
     ctx.strokeRect(imgX, imgY, imgW, imgH);
 
-    // Polaroid bottom label
+    // Multi-photo counter badge top-right of photo
+    if (count > 1) {
+      ctx.fillStyle = 'rgba(45, 27, 46, 0.85)';
+      ctx.fillRect(imgX + imgW - 46, imgY + 6, 40, 16);
+      ctx.fillStyle = '#FFD166';
+      ctx.font = 'bold 10px "Pixelify Sans", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${subIndex + 1}/${count}`, imgX + imgW - 26, imgY + 14);
+    }
+
+    // Polaroid bottom label (shows per-photo note if present, e.g. Wedding 1/2/3!)
     ctx.fillStyle = '#C9184A';
-    ctx.font = 'bold 12px "Pixelify Sans", monospace';
+    ctx.font = 'bold 11px "Pixelify Sans", monospace';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText(`#${mem.index}/15 • ${mem.date}`, imgX + 2, polY + 225);
+    const bottomText = activePhoto.note
+      ? activePhoto.note.slice(0, 34)
+      : `#${mem.index}/${TOTAL_CHAPTERS} • ${mem.date}`;
+    ctx.fillText(bottomText, imgX + 2, polY + 225);
 
     // Right: Title Card & Animated Couple Spectators
     const infoX = 346;
-    const infoY = 30 + slideY * 0.6;
+    const infoY = 30 + (1 - easeOut) * 16;
     const infoW = 260;
     const infoH = 228;
 
@@ -339,19 +379,19 @@ export class PixelClipRenderer {
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 11px "Pixelify Sans", monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(`KỶ NIỆM THỨ ${mem.index} / 15`, infoX + infoW / 2, infoY + 26);
+    ctx.fillText(`CHƯƠNG ${mem.index} / ${TOTAL_CHAPTERS}`, infoX + infoW / 2, infoY + 26);
 
     // Title (wrapped cleanly)
     ctx.fillStyle = '#2D1B2E';
-    ctx.font = 'bold 19px "Pixelify Sans", monospace';
+    ctx.font = 'bold 17px "Pixelify Sans", monospace';
     ctx.textAlign = 'center';
     const titleLines = this.wrapText(ctx, mem.title, infoW - 28);
     titleLines.slice(0, 2).forEach((line, idx) => {
-      ctx.fillText(line, infoX + infoW / 2, infoY + 64 + idx * 24);
+      ctx.fillText(line, infoX + infoW / 2, infoY + 62 + idx * 22);
     });
 
     // Cute pixel couple bouncing beside a heart
-    const charY = infoY + 136;
+    const charY = infoY + 134;
     const b1 = Math.abs(Math.sin(t * 5.2)) * 5;
     const b2 = Math.abs(Math.cos(t * 5.2)) * 5;
     ctx.drawImage(this.getChibiSprite('anh'), infoX + 64, charY - b1, 36, 42);
@@ -360,52 +400,80 @@ export class PixelClipRenderer {
     const heartBounce = Math.sin(t * 4) * 4;
     this.drawMiniPixelHeart(ctx, infoX + infoW / 2, charY + 12 + heartBounce, '#FF4D6D', 2);
 
+    // Photo progress dots if multiple photos
+    if (count > 1) {
+      const dotW = 8;
+      const gap = 5;
+      const totalDotsW = count * dotW + (count - 1) * gap;
+      const startDX = infoX + (infoW - totalDotsW) / 2;
+      for (let d = 0; d < count; d++) {
+        ctx.fillStyle = d === subIndex ? '#FF4D6D' : '#D8C7CE';
+        ctx.fillRect(Math.round(startDX + d * (dotW + gap)), infoY + 190, dotW, 5);
+      }
+    }
+
     // Theme stamp
     ctx.fillStyle = '#6D4C5E';
     ctx.font = 'bold 11px "Pixelify Sans", monospace';
-    ctx.fillText(mem.date, infoX + infoW / 2, infoY + 206);
+    ctx.fillText(mem.date, infoX + infoW / 2, infoY + 210);
 
-    // Bottom Typewriter Subtitle Bar (finishes typing in ~2.5s, leaving ~5s to read & admire)
-    const typeProgress = Math.min(1, localProgress / 0.34);
+    // Bottom Typewriter Subtitle Bar
+    const typeProgress = Math.min(1, localTime / 2.5);
     this.drawSubtitleBar(ctx, mem.caption, typeProgress);
   }
 
   renderFinale(ctx, segment, memories, localTime, localProgress, t) {
     this.drawBackdrop(ctx, 'fireworks', t);
+    this.finaleTileBounds = [];
 
-    // Top Celebration Banner
-    const cardW = 568;
-    const cardX = (VW - cardW) / 2;
-    this.drawPixelPanel(ctx, cardX, 18, cardW, 114, 'rgba(255, 249, 242, 0.96)', '#2D1B2E', '#FFD166');
-
-    this.drawMiniPixelHeart(ctx, cardX + 36, 48, '#FF4D6D', 2);
-    this.drawMiniPixelHeart(ctx, cardX + cardW - 36, 48, '#FF4D6D', 2);
+    // Left Panel: Full 2-Year Anniversary Letter (zero text cut-off!)
+    const leftX = 18;
+    const leftY = 18;
+    const leftW = 236;
+    const leftH = 324;
+    this.drawPixelPanel(ctx, leftX, leftY, leftW, leftH, 'rgba(255, 249, 242, 0.96)', '#2D1B2E', '#FFD166');
 
     ctx.fillStyle = '#C9184A';
-    ctx.font = 'bold 21px "Pixelify Sans", monospace';
+    ctx.font = 'bold 14px "Pixelify Sans", monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(segment.title, VW / 2, 42);
-
-    ctx.fillStyle = '#2D1B2E';
-    ctx.font = '500 10px "Be Vietnam Pro", sans-serif';
-    const letterLines = this.wrapText(ctx, segment.letter, cardW - 44);
-    letterLines.slice(0, 3).forEach((line, idx) => {
-      ctx.fillText(line, VW / 2, 69 + idx * 16);
+    const titleLines = this.wrapText(ctx, segment.title, leftW - 24);
+    titleLines.slice(0, 2).forEach((line, idx) => {
+      ctx.fillText(line, leftX + leftW / 2, leftY + 26 + idx * 17);
     });
 
-    // 5x3 Pixel Collage of all 15 photos!
-    const cols = 5;
-    const thumbW = 98;
-    const thumbH = 60;
-    const gapX = 12;
-    const gapY = 8;
-    const gridW = cols * thumbW + (cols - 1) * gapX;
-    const startX = (VW - gridW) / 2;
-    const startY = 144;
+    // Divider line
+    ctx.fillStyle = '#FFD166';
+    ctx.fillRect(leftX + 20, leftY + 56, leftW - 40, 2);
 
-    memories.forEach((mem, i) => {
-      const revealThreshold = (i / 15) * 0.45;
+    // Full letter body
+    ctx.fillStyle = '#2D1B2E';
+    ctx.font = '500 8.5px "Be Vietnam Pro", sans-serif';
+    ctx.textAlign = 'left';
+    const letterLines = this.wrapText(ctx, segment.letter, leftW - 26);
+    letterLines.slice(0, 16).forEach((line, idx) => {
+      ctx.fillText(line, leftX + 13, leftY + 68 + idx * 12.5);
+    });
+
+    // Animated couple & heart at bottom of letter card
+    const charY = leftY + leftH - 50;
+    const b1 = Math.abs(Math.sin(t * 5)) * 4;
+    const b2 = Math.abs(Math.cos(t * 5)) * 4;
+    ctx.drawImage(this.getChibiSprite('anh'), leftX + 48, charY - b1, 30, 35);
+    ctx.drawImage(this.getChibiSprite('em'), leftX + leftW - 78, charY - b2, 30, 35);
+    this.drawMiniPixelHeart(ctx, leftX + leftW / 2, charY + 14 + Math.sin(t * 4) * 3, '#FF4D6D', 2);
+
+    // Right Panel: 4x4 Interactive Pixel Recap Collage of all 16 Chapters
+    const cols = 4;
+    const thumbW = 83;
+    const thumbH = 75;
+    const gapX = 8;
+    const gapY = 8;
+    const startX = 266;
+    const startY = 18;
+
+    memories.slice(0, 16).forEach((mem, i) => {
+      const revealThreshold = (i / 16) * 0.18;
       if (localProgress < revealThreshold) return;
 
       const r = Math.floor(i / cols);
@@ -413,29 +481,51 @@ export class PixelClipRenderer {
       const tx = startX + c * (thumbW + gapX);
       const ty = startY + r * (thumbH + gapY);
 
+      this.finaleTileBounds.push({ index: mem.index, x: tx, y: ty, w: thumbW, h: thumbH });
+
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(tx, ty, thumbW, thumbH);
       ctx.strokeStyle = '#2D1B2E';
       ctx.lineWidth = 2;
       ctx.strokeRect(tx, ty, thumbW, thumbH);
 
-      if (mem.imageElement) {
+      const photos = mem.photos?.length ? mem.photos : [{ imageElement: mem.imageElement }];
+      const pIdx = Math.floor((localTime + i * 0.4) / 2.2) % photos.length;
+      const chosen = photos[pIdx]?.imageElement;
+      const img =
+        chosen && chosen.complete && chosen.naturalWidth > 0 ? chosen : mem.imageElement;
+
+      if (img && img.complete && img.naturalWidth > 0) {
         this.drawPhotoInBox(
           ctx,
-          mem.imageElement,
+          img,
           tx + 3,
           ty + 3,
           thumbW - 6,
-          thumbH - 15,
-          this.pixelizePhotos ? 64 : 0,
-          mem.index
+          thumbH - 18,
+          this.pixelizePhotos ? 56 : 0,
+          `fin-${mem.index}-${pIdx}`
         );
       }
       ctx.fillStyle = '#2D1B2E';
-      ctx.font = 'bold 8px "Pixelify Sans", monospace';
+      ctx.font = 'bold 7.5px "Pixelify Sans", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`#${mem.index} ${mem.date.split('•')[0].trim()}`, tx + thumbW / 2, ty + thumbH - 6);
+      ctx.textBaseline = 'middle';
+      const shortDate = mem.date.split('•')[0].trim().slice(0, 12);
+      ctx.fillText(`#${mem.index} ${shortDate}`, tx + thumbW / 2, ty + thumbH - 7);
     });
+  }
+
+  hitTestFinaleChapter(canvasX, canvasY) {
+    // Convert 1280x720 canvas coords to 640x360 virtual coords
+    const vx = canvasX / 2;
+    const vy = canvasY / 2;
+    for (const box of this.finaleTileBounds) {
+      if (vx >= box.x && vx <= box.x + box.w && vy >= box.y && vy <= box.y + box.h) {
+        return box.index;
+      }
+    }
+    return null;
   }
 
   drawPhotoInBox(ctx, img, bx, by, bw, bh, pixelHeight = 0, cacheId = 0) {
@@ -491,10 +581,10 @@ export class PixelClipRenderer {
   }
 
   drawSubtitleBar(ctx, text, progress01) {
-    const barW = 576;
-    const barH = 58;
+    const barW = 584;
+    const barH = 68;
     const barX = (VW - barW) / 2;
-    const barY = VH - barH - 14;
+    const barY = VH - barH - 10;
 
     ctx.fillStyle = 'rgba(30, 16, 33, 0.92)';
     ctx.fillRect(barX, barY, barW, barH);
@@ -506,14 +596,16 @@ export class PixelClipRenderer {
     const shownText = text.slice(0, visibleCount);
 
     ctx.fillStyle = '#FFF8EE';
-    ctx.font = '600 12px "Be Vietnam Pro", sans-serif';
+    ctx.font = '600 11px "Be Vietnam Pro", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    const lines = this.wrapText(ctx, shownText, barW - 36);
-    const startY = lines.length > 1 ? barY + 20 : barY + 29;
-    lines.slice(0, 2).forEach((line, idx) => {
-      ctx.fillText(line, VW / 2, startY + idx * 18);
+    const lines = this.wrapText(ctx, shownText, barW - 34).slice(0, 3);
+    const lineHeight = 16;
+    const blockH = (lines.length - 1) * lineHeight;
+    const startY = barY + barH / 2 - blockH / 2;
+    lines.forEach((line, idx) => {
+      ctx.fillText(line, VW / 2, startY + idx * lineHeight);
     });
   }
 
@@ -574,6 +666,134 @@ export class PixelClipRenderer {
         }
       }
       this.drawTwinklingStars(ctx, t, 18);
+      return;
+    }
+
+    if (theme === 'wedding' || theme === 'flowers') {
+      const bands =
+        theme === 'wedding'
+          ? ['#3D152B', '#6A2347', '#A43B64', '#E57A93']
+          : ['#2B4C3B', '#407958', '#68A377', '#A8D5A2'];
+      bands.forEach((c, i) => {
+        ctx.fillStyle = c;
+        ctx.fillRect(0, i * 74, VW, 75);
+      });
+      // Floating blossom petals & sparkles
+      for (let i = 0; i < 26; i++) {
+        const px = ((i * 53 + t * 20) % (VW + 20)) - 10;
+        const py = ((i * 41 + t * 26) % VH);
+        ctx.fillStyle = i % 3 === 0 ? '#FFD166' : '#FFE0EA';
+        ctx.fillRect(Math.round(px), Math.round(py), 4, 4);
+      }
+      if (theme === 'flowers') {
+        ctx.fillStyle = '#2D6A4F';
+        ctx.fillRect(0, 290, VW, 70);
+        for (let fx = 24; fx < VW; fx += 52) {
+          ctx.fillStyle = '#FF6B8B';
+          ctx.fillRect(fx, 280, 8, 8);
+          ctx.fillStyle = '#FFD166';
+          ctx.fillRect(fx + 2, 282, 4, 4);
+        }
+      }
+      return;
+    }
+
+    if (theme === 'museum' || theme === 'ballet') {
+      const bands =
+        theme === 'ballet'
+          ? ['#1D0B2B', '#311247', '#4B1D6B', '#6C2C91']
+          : ['#2B2118', '#443426', '#5C4633', '#7A5F47'];
+      bands.forEach((c, i) => {
+        ctx.fillStyle = c;
+        ctx.fillRect(0, i * 80, VW, 81);
+      });
+      // Gallery or theater spotlight beams
+      ctx.fillStyle = 'rgba(255, 240, 180, 0.11)';
+      for (const sx of [160, 480]) {
+        ctx.beginPath();
+        ctx.moveTo(sx - 10, 0);
+        ctx.lineTo(sx + 10, 0);
+        ctx.lineTo(sx + 90, VH);
+        ctx.lineTo(sx - 90, VH);
+        ctx.closePath();
+        ctx.fill();
+      }
+      if (theme === 'ballet') {
+        for (let i = 0; i < 20; i++) {
+          const sx = (i * 63 + Math.sin(t * 2 + i) * 14) % VW;
+          const sy = (t * 24 + i * 33) % VH;
+          ctx.fillStyle = i % 2 === 0 ? '#FFD166' : '#FFF8EE';
+          ctx.fillRect(Math.round(sx), Math.round(sy), 3, 3);
+        }
+      }
+      return;
+    }
+
+    if (theme === 'metro') {
+      const bands = ['#0F172A', '#1E293B', '#334155', '#475569'];
+      bands.forEach((c, i) => {
+        ctx.fillStyle = c;
+        ctx.fillRect(0, i * 65, VW, 66);
+      });
+      this.drawTwinklingStars(ctx, t, 18);
+      // Viaduct track
+      ctx.fillStyle = '#1E293B';
+      ctx.fillRect(0, 278, VW, 18);
+      // Sliding pixel metro train
+      const trainX = ((t * 95) % (VW + 220)) - 180;
+      ctx.fillStyle = '#E2E8F0';
+      ctx.fillRect(Math.round(trainX), 248, 160, 30);
+      ctx.fillStyle = '#3B82F6';
+      ctx.fillRect(Math.round(trainX), 268, 160, 6);
+      ctx.fillStyle = '#FFD166';
+      for (let w = 12; w < 148; w += 24) {
+        ctx.fillRect(Math.round(trainX) + w, 254, 14, 10);
+      }
+      return;
+    }
+
+    if (theme === 'airport') {
+      const bands = ['#1B1443', '#3E206D', '#8338EC', '#FF9F1C'];
+      bands.forEach((c, i) => {
+        ctx.fillStyle = c;
+        ctx.fillRect(0, i * 68, VW, 69);
+      });
+      this.drawTwinklingStars(ctx, t, 16);
+      // Pixel airplane climbing across twilight sky
+      const ax = ((t * 48) % (VW + 120)) - 60;
+      const ay = 92 - Math.round((ax / VW) * 32);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(Math.round(ax), ay, 28, 6);
+      ctx.fillRect(Math.round(ax) + 8, ay - 6, 6, 18);
+      ctx.fillRect(Math.round(ax) - 4, ay - 4, 6, 4);
+      // Runway lights
+      ctx.fillStyle = '#0B132B';
+      ctx.fillRect(0, 290, VW, 70);
+      for (let lx = 20; lx < VW; lx += 44) {
+        ctx.fillStyle = Math.sin(t * 5 + lx) > 0 ? '#FFD166' : '#FF4D6D';
+        ctx.fillRect(lx, 316, 6, 4);
+      }
+      return;
+    }
+
+    if (theme === 'cafe') {
+      const bands = ['#3D2314', '#5C341F', '#7C482B', '#A3653E'];
+      bands.forEach((c, i) => {
+        ctx.fillStyle = c;
+        ctx.fillRect(0, i * 80, VW, 81);
+      });
+      // Warm cafe string bulbs
+      for (let bx = 30; bx < VW; bx += 54) {
+        ctx.fillStyle = '#FFD166';
+        ctx.fillRect(bx, 18 + (bx % 12), 6, 8);
+      }
+      // Rising coffee steam puffs
+      ctx.fillStyle = 'rgba(255, 248, 238, 0.3)';
+      for (let i = 0; i < 16; i++) {
+        const sx = (i * 53 + Math.sin(t * 2 + i) * 10) % VW;
+        const sy = VH - ((t * 24 + i * 31) % VH);
+        ctx.fillRect(Math.round(sx), Math.round(sy), 5, 5);
+      }
       return;
     }
 

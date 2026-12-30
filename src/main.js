@@ -1,6 +1,7 @@
 import {
   PLAYER_META,
   GOAL_PROGRESS,
+  TOTAL_MEMORIES,
   createGameState,
   getCurrentPlayer,
   getBoardCoordForToken,
@@ -12,7 +13,7 @@ import { PixelBoardRenderer, BOARD_PX } from './pixel-renderer.js';
 import { PixelAudio } from './pixel-audio.js';
 import { MemoryStore } from './memory-store.js';
 import { buildClipTimeline, getSegmentAtTime } from './clip-director.js';
-import { PixelClipRenderer } from './clip-renderer.js';
+import { PixelClipRenderer, CLIP_W, CLIP_H } from './clip-renderer.js';
 
 const SPRITE_OPTIONS = [
   { value: 'heart', label: '❤️ Tim Pixel' },
@@ -72,6 +73,7 @@ class AnniversaryLudoApp {
     });
     this.isAnimating = false;
     this.activePolaroidIndex = 1;
+    this.activePolaroidSubIndex = 0;
     this.rafId = null;
     this.toastTimer = null;
     this.botTimer = null;
@@ -148,9 +150,9 @@ class AnniversaryLudoApp {
       btn.className = 'chapter-chip';
       btn.dataset.chapter = String(ch.chapterIndex);
       btn.textContent =
-        ch.chapterIndex === 0 || ch.chapterIndex === 16
+        ch.chapterIndex === 0 || ch.chapterIndex === TOTAL_MEMORIES + 1
           ? ch.title
-          : `${ch.chapterIndex}. ${ch.title.replace(/^Tháng\s+/i, 'T')}`;
+          : `${ch.chapterIndex}. ${ch.title.split('•')[0].trim()}`;
       btn.addEventListener('click', () => {
         this.audio.unlock();
         this.audio.playClick();
@@ -367,6 +369,26 @@ class AnniversaryLudoApp {
       }
     });
 
+    // Click any chapter card in the Finale recap collage to jump directly to it
+    this.clipCanvas.addEventListener('click', (e) => {
+      if (this.activeView !== 'clip' || !this.timeline) return;
+      const frame = getSegmentAtTime(this.timeline, this.clipTime);
+      if (frame.segment.type !== 'finale') return;
+      const rect = this.clipCanvas.getBoundingClientRect();
+      const cx = ((e.clientX - rect.left) / rect.width) * CLIP_W;
+      const cy = ((e.clientY - rect.top) / rect.height) * CLIP_H;
+      const chapterIdx = this.clipRenderer.hitTestFinaleChapter(cx, cy);
+      if (chapterIdx !== null) {
+        const ch = this.timeline.chapters.find((c) => c.chapterIndex === chapterIdx);
+        if (ch) {
+          this.audio.unlock();
+          this.audio.playClick();
+          this.seekClip(ch.startTime);
+          this.setClipPlaying(true);
+        }
+      }
+    });
+
     // Interactive Ludo events
     this.elBtnRoll.addEventListener('click', () => this.handleRollClick());
 
@@ -482,6 +504,16 @@ class AnniversaryLudoApp {
       const pos = list.indexOf(this.activePolaroidIndex);
       const next = pos === -1 || pos >= list.length - 1 ? list[0] : list[pos + 1];
       this.openMemoryModal(next, false);
+    });
+
+    document.getElementById('btnSubPrev').addEventListener('click', () => {
+      this.audio.playClick();
+      this.stepSubPhoto(-1);
+    });
+
+    document.getElementById('btnSubNext').addEventListener('click', () => {
+      this.audio.playClick();
+      this.stepSubPhoto(1);
     });
 
     if (this.elBtnManagePhotos) {
@@ -819,7 +851,7 @@ class AnniversaryLudoApp {
 
   getViewableMemoryIndices() {
     if (this.state.phase === 'finished') {
-      return Array.from({ length: 15 }, (_, i) => i + 1);
+      return Array.from({ length: TOTAL_MEMORIES }, (_, i) => i + 1);
     }
     return [...this.state.unlockedMemories].sort((a, b) => a - b);
   }
@@ -827,11 +859,11 @@ class AnniversaryLudoApp {
   renderAlbumGrid() {
     const gameCompleted = this.state.phase === 'finished';
     const unlockedSet = new Set(this.state.unlockedMemories);
-    const shownCount = gameCompleted ? 15 : unlockedSet.size;
+    const shownCount = gameCompleted ? TOTAL_MEMORIES : unlockedSet.size;
 
     this.elAlbumProgress.textContent = gameCompleted
-      ? '🎉 Hoàn thành! Đã mở toàn bộ 15 / 15 kỷ niệm'
-      : `Đã mở khóa: ${shownCount} / 15 • Hoàn thành ván để mở toàn bộ`;
+      ? `🎉 Hoàn thành! Đã mở toàn bộ ${TOTAL_MEMORIES} / ${TOTAL_MEMORIES} chương kỷ niệm`
+      : `Đã mở khóa: ${shownCount} / ${TOTAL_MEMORIES} • Hoàn thành ván để mở toàn bộ`;
 
     this.elBtnOpenVictory.classList.toggle('hidden', !gameCompleted);
     this.elAlbumGrid.innerHTML = '';
@@ -848,7 +880,7 @@ class AnniversaryLudoApp {
       if (isVisible) {
         const img = document.createElement('img');
         img.className = 'album-thumb';
-        img.src = this.memoryStore.getDisplayPhoto(mem.index);
+        img.src = this.memoryStore.getDisplayPhoto(mem.index, 0);
         img.alt = mem.title;
         tile.appendChild(img);
         tile.addEventListener('click', () => {
@@ -864,7 +896,8 @@ class AnniversaryLudoApp {
 
       const num = document.createElement('span');
       num.className = 'album-num';
-      num.textContent = `#${mem.index}`;
+      const photoCount = mem.photos?.length || 1;
+      num.textContent = isVisible && photoCount > 1 ? `#${mem.index} (${photoCount})` : `#${mem.index}`;
       tile.appendChild(num);
 
       this.elAlbumGrid.appendChild(tile);
@@ -876,12 +909,8 @@ class AnniversaryLudoApp {
     if (!viewable.includes(memoryIndex)) return;
 
     this.activePolaroidIndex = memoryIndex;
-    const mem = this.memoryStore.getMemory(memoryIndex);
-    document.getElementById('memoryTag').textContent = `KỶ NIỆM #${mem.index} • ${mem.date}`;
-    document.getElementById('memoryPhotoImg').src = this.memoryStore.getDisplayPhoto(mem.index);
-    document.getElementById('memoryDate').textContent = mem.date;
-    document.getElementById('memoryModalTitle').textContent = mem.title;
-    document.getElementById('memoryCaption').textContent = mem.caption;
+    this.activePolaroidSubIndex = 0;
+    this.renderPolaroidPhoto();
 
     document.getElementById('btnPrevMemory').disabled = viewable.length <= 1;
     document.getElementById('btnNextMemory').disabled = viewable.length <= 1;
@@ -890,6 +919,40 @@ class AnniversaryLudoApp {
     bonusBanner.classList.toggle('hidden', !isFirstUnlock);
 
     document.getElementById('memoryModal').classList.remove('hidden');
+  }
+
+  stepSubPhoto(delta) {
+    const mem = this.memoryStore.getMemory(this.activePolaroidIndex);
+    const total = Math.max(1, mem.photos?.length || 1);
+    if (total <= 1) return;
+    this.activePolaroidSubIndex = (this.activePolaroidSubIndex + delta + total) % total;
+    this.renderPolaroidPhoto();
+  }
+
+  renderPolaroidPhoto() {
+    const mem = this.memoryStore.getMemory(this.activePolaroidIndex);
+    const photos = mem.photos || [];
+    const total = Math.max(1, photos.length);
+    const subIdx = Math.max(0, Math.min(total - 1, this.activePolaroidSubIndex));
+    const activePhoto = photos[subIdx];
+
+    document.getElementById('memoryTag').textContent = `CHƯƠNG #${mem.index} • ${mem.date}`;
+    document.getElementById('memoryPhotoImg').src = this.memoryStore.getDisplayPhoto(mem.index, subIdx);
+    document.getElementById('memoryDate').textContent = mem.date;
+    document.getElementById('memoryModalTitle').textContent = mem.title;
+    document.getElementById('memoryCaption').textContent = mem.caption;
+
+    const subNav = document.getElementById('memorySubNav');
+    subNav.classList.toggle('hidden', total <= 1);
+    document.getElementById('memorySubCount').textContent = `Ảnh ${subIdx + 1} / ${total}`;
+
+    const noteEl = document.getElementById('memorySubNote');
+    if (activePhoto?.note) {
+      noteEl.textContent = activePhoto.note;
+      noteEl.classList.remove('hidden');
+    } else {
+      noteEl.classList.add('hidden');
+    }
   }
 
   renderSetupPlayers(mode) {

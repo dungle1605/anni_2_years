@@ -3,27 +3,29 @@ import assert from 'node:assert/strict';
 import { ANNIVERSARY_CONFIG, DEFAULT_MEMORIES } from '../memories.js';
 import { buildClipTimeline, getSegmentAtTime } from '../src/clip-director.js';
 
-test('clip timeline covers intro, all 15 chronological Ludo+Photo chapters, and finale', () => {
+test('clip timeline covers intro, all 16 chronological Ludo+Photo chapters (55 photos), and finale', () => {
   const timeline = buildClipTimeline(DEFAULT_MEMORIES, ANNIVERSARY_CONFIG);
 
-  assert.equal(timeline.chapters.length, 17); // Intro + 15 memories + Finale
-  assert.ok(timeline.totalDuration > 90);
+  assert.equal(DEFAULT_MEMORIES.length, 16);
+  const totalPhotos = DEFAULT_MEMORIES.reduce((acc, m) => acc + (m.photos?.length || 0), 0);
+  assert.equal(totalPhotos, 55);
 
-  // Verify every single memory 1..15 has a ludo_turn followed by photo_scene
-  for (let i = 1; i <= 15; i++) {
+  assert.equal(timeline.chapters.length, 18); // Intro + 16 chapters + Finale
+  assert.ok(timeline.totalDuration > 180);
+
+  for (let i = 1; i <= 16; i++) {
     const ludoSeg = timeline.segments.find((s) => s.id === `ludo-${i}`);
     const photoSeg = timeline.segments.find((s) => s.id === `photo-${i}`);
     assert.ok(ludoSeg, `Missing ludo-${i}`);
     assert.ok(photoSeg, `Missing photo-${i}`);
     assert.ok(ludoSeg.hopCoords.length >= 2, `ludo-${i} should hop on the board`);
-    assert.equal(photoSeg.memory.filename, DEFAULT_MEMORIES[i - 1].filename);
+    assert.equal(photoSeg.memory.photos.length, DEFAULT_MEMORIES[i - 1].photos.length);
     assert.ok(ludoSeg.afterState.unlockedMemories.includes(i));
   }
 
-  // Verify finale brings tokens to goal
   const finale = timeline.segments.find((s) => s.id === 'finale');
   assert.ok(finale);
-  assert.equal(finale.ludoState.unlockedMemories.length, 15);
+  assert.equal(finale.ludoState.unlockedMemories.length, 16);
 });
 
 test('getSegmentAtTime returns valid deterministic frames across whole timeline', () => {

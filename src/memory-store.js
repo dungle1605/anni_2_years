@@ -1,7 +1,7 @@
 import { ANNIVERSARY_CONFIG, DEFAULT_MEMORIES } from '../memories.js';
 
-const META_STORAGE_KEY = 'anni_2y_memories_meta_v6';
-const CONFIG_STORAGE_KEY = 'anni_2y_anniv_config_v3';
+const META_STORAGE_KEY = 'anni_2y_memories_meta_v9';
+const CONFIG_STORAGE_KEY = 'anni_2y_anniv_config_v9';
 const DB_NAME = 'anni_2y_photos_db';
 const STORE_NAME = 'photos';
 
@@ -111,7 +111,7 @@ export function generatePixelPlaceholder(index, color = '#FF6B8B') {
   ctx.font = 'bold 8px monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(`KY NIEM #${index}`, 48, 62);
+  ctx.fillText(`CHUONG #${index}`, 48, 62);
 
   return canvas.toDataURL('image/png');
 }
@@ -119,79 +119,80 @@ export function generatePixelPlaceholder(index, color = '#FF6B8B') {
 export class MemoryStore {
   constructor() {
     this.config = { ...ANNIVERSARY_CONFIG };
-    this.memories = DEFAULT_MEMORIES.map((m) => ({
-      ...m,
-      photoUrl: null,
-      placeholderUrl: null,
-      imageElement: null,
-      photoSource: 'placeholder'
-    }));
+    this.memories = DEFAULT_MEMORIES.map((m) => {
+      const rawPhotos = Array.isArray(m.photos) && m.photos.length
+        ? m.photos
+        : m.filename
+          ? [{ filename: m.filename }]
+          : [];
+
+      const photos = rawPhotos.map((p) => {
+        const entry = typeof p === 'string' ? { filename: p } : { ...p };
+        return {
+          filename: entry.filename,
+          note: entry.note || '',
+          url: entry.filename ? `assets/photos/${encodeURIComponent(entry.filename)}` : null,
+          imageElement: null
+        };
+      });
+
+      return {
+        ...m,
+        photos,
+        photoUrl: photos[0]?.url || null,
+        placeholderUrl: null,
+        imageElement: null,
+        photoSource: photos[0]?.url ? 'folder' : 'placeholder'
+      };
+    });
   }
 
   async init() {
     this.loadSavedMetadata();
 
-    // 1. Discover real uploaded photos from /api/photos
-    let apiData = null;
-    try {
-      const resp = await fetch('/api/photos');
-      if (resp.ok) {
-        apiData = await resp.json();
-      }
-    } catch {
-      apiData = null;
-    }
-
-    if (apiData && (apiData.byFilename || apiData.items)) {
-      const byFilename = apiData.byFilename || {};
-      const items = apiData.items || [];
-
-      for (const mem of this.memories) {
-        if (mem.filename && byFilename[mem.filename]) {
-          mem.photoUrl = byFilename[mem.filename];
-          mem.photoSource = 'folder';
-        } else if (items[mem.index - 1]) {
-          mem.photoUrl = items[mem.index - 1].url;
-          mem.photoSource = 'folder';
-        }
-      }
-    }
-
-    // Fallback: if any memory still lacks photoUrl (e.g. static host or stale server), probe filename directly
-    await Promise.all(
-      this.memories.map(async (mem) => {
-        if (!mem.photoUrl && mem.filename) {
-          const url = `assets/photos/${encodeURIComponent(mem.filename)}`;
-          const img = await loadImageElement(url);
-          if (img) {
-            mem.photoUrl = url;
-            mem.imageElement = img;
-            mem.photoSource = 'folder';
-          }
-        }
-      })
-    );
-
-    // 2. Apply any custom IndexedDB overrides
+    // Check IndexedDB overrides if any (?admin=1)
     const uploaded = await idbGetAllPhotos();
     for (const mem of this.memories) {
-      if (uploaded[String(mem.index)]) {
-        mem.photoUrl = uploaded[String(mem.index)];
-        mem.photoSource = 'uploaded';
-      }
       mem.placeholderUrl = generatePixelPlaceholder(mem.index, mem.color);
+      if (uploaded[String(mem.index)]) {
+        const customUrl = uploaded[String(mem.index)];
+        mem.photoUrl = customUrl;
+        mem.photoSource = 'uploaded';
+        if (mem.photos[0]) {
+          mem.photos[0].url = customUrl;
+        } else {
+          mem.photos.push({ filename: `custom_${mem.index}`, note: '', url: customUrl, imageElement: null });
+        }
+      }
     }
 
-    // 3. Preload all display images so the Pixel Clip plays smoothly without pop-in
+    // Load cover photos first for instant startup, then stream remaining gallery photos in background
     await Promise.all(
       this.memories.map(async (mem) => {
-        const src = mem.photoUrl || mem.placeholderUrl;
-        if (!mem.imageElement || mem.imageElement.src !== src) {
-          const loaded = await loadImageElement(src);
-          mem.imageElement = loaded || (await loadImageElement(mem.placeholderUrl));
+        const first = mem.photos[0];
+        if (first?.url) {
+          const img = await loadImageElement(first.url);
+          first.imageElement = img;
+          mem.imageElement = img || (await loadImageElement(mem.placeholderUrl));
+        } else {
+          mem.imageElement = await loadImageElement(mem.placeholderUrl);
         }
       })
     );
+
+    // Non-blocking background preload of all additional photos across the 16 chapters
+    this.preloadRemainingPhotos();
+  }
+
+  async preloadRemainingPhotos() {
+    for (const mem of this.memories) {
+      for (let i = 1; i < mem.photos.length; i++) {
+        const p = mem.photos[i];
+        if (p.url && !p.imageElement) {
+          p.imageElement = await loadImageElement(p.url);
+        }
+      }
+    }
   }
 
   loadSavedMetadata() {
@@ -234,9 +235,10 @@ export class MemoryStore {
     return this.memories.find((m) => m.index === index) || this.memories[0];
   }
 
-  getDisplayPhoto(index) {
+  getDisplayPhoto(index, photoSubIndex = 0) {
     const mem = this.getMemory(index);
-    return mem.photoUrl || mem.placeholderUrl;
+    const entry = mem.photos[photoSubIndex] || mem.photos[0];
+    return entry?.url || mem.photoUrl || mem.placeholderUrl;
   }
 
   async setCustomPhoto(index, file) {
@@ -245,31 +247,28 @@ export class MemoryStore {
     const mem = this.getMemory(index);
     mem.photoUrl = dataUrl;
     mem.photoSource = 'uploaded';
-    mem.imageElement = await loadImageElement(dataUrl);
+    const img = await loadImageElement(dataUrl);
+    mem.imageElement = img;
+    if (mem.photos[0]) {
+      mem.photos[0].url = dataUrl;
+      mem.photos[0].imageElement = img;
+    }
     return mem;
   }
 
   async clearCustomPhoto(index) {
     await idbDeletePhoto(index);
     const mem = this.getMemory(index);
-    mem.photoUrl = null;
-    mem.photoSource = 'placeholder';
-    try {
-      const resp = await fetch('/api/photos');
-      if (resp.ok) {
-        const data = await resp.json();
-        const url =
-          (mem.filename && data.byFilename?.[mem.filename]) ||
-          data.items?.[mem.index - 1]?.url;
-        if (url) {
-          mem.photoUrl = url;
-          mem.photoSource = 'folder';
-        }
-      }
-    } catch {
-      // ignore
+    const origFilename = DEFAULT_MEMORIES.find((d) => d.index === index)?.photos?.[0]?.filename;
+    const origUrl = origFilename ? `assets/photos/${encodeURIComponent(origFilename)}` : null;
+    mem.photoUrl = origUrl;
+    mem.photoSource = origUrl ? 'folder' : 'placeholder';
+    const img = await loadImageElement(origUrl || mem.placeholderUrl);
+    mem.imageElement = img;
+    if (mem.photos[0]) {
+      mem.photos[0].url = origUrl;
+      mem.photos[0].imageElement = img;
     }
-    mem.imageElement = await loadImageElement(mem.photoUrl || mem.placeholderUrl);
   }
 }
 

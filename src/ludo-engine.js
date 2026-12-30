@@ -130,8 +130,9 @@ export const START_TRACK_INDICES = new Set([0, 13, 26, 39]);
 export const STAR_TRACK_INDICES = new Set([8, 21, 34, 47]);
 export const SAFE_TRACK_INDICES = new Set([...START_TRACK_INDICES, ...STAR_TRACK_INDICES]);
 
-// 15 evenly-spaced Memory Tiles around the 52-cell board (avoiding starts & stars)
-export const MEMORY_TRACK_INDICES = [3, 6, 10, 12, 16, 19, 23, 25, 29, 32, 36, 38, 42, 45, 49];
+// 16 evenly-spaced Memory Tiles around the 52-cell board (4 per leg, avoiding starts & stars)
+export const TOTAL_MEMORIES = 16;
+export const MEMORY_TRACK_INDICES = [3, 6, 10, 12, 16, 19, 23, 25, 29, 32, 36, 38, 42, 45, 49, 51];
 
 // Map trackIndex -> 1..15 (corresponding to T_1..T_15)
 export const TRACK_TO_MEMORY_INDEX = new Map(
@@ -372,8 +373,8 @@ export function moveToken(state, tokenIndex) {
     state.phase = 'finished';
     state.winnerColor = player.color;
     state.validTokenIndices = [];
-    // Unlock all 15 album memories once the match is completed
-    state.unlockedMemories = Array.from({ length: 15 }, (_, i) => i + 1);
+    // Unlock all 16 album memories once the match is completed
+    state.unlockedMemories = Array.from({ length: TOTAL_MEMORIES }, (_, i) => i + 1);
   } else {
     if (state.diceValue === 6) bonusTurnReason = 'rolled_six';
     else if (capturedTokens.length > 0) bonusTurnReason = 'capture';

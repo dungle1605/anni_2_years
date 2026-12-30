@@ -15,9 +15,9 @@ import {
   chooseBestBotToken
 } from '../src/ludo-engine.js';
 
-test('board geometry: 52 outer track cells and 15 distinct memory tiles avoiding starts/stars', () => {
+test('board geometry: 52 outer track cells and 16 distinct memory tiles avoiding starts/stars', () => {
   assert.equal(TRACK_COORDS.length, 52);
-  assert.equal(MEMORY_TRACK_INDICES.length, 15);
+  assert.equal(MEMORY_TRACK_INDICES.length, 16);
 
   const uniqueCoords = new Set(TRACK_COORDS.map(([r, c]) => `${r},${c}`));
   assert.equal(uniqueCoords.size, 52);
@@ -110,7 +110,7 @@ test('exact roll required for goal & win condition triggers when all 4 tokens fi
   assert.equal(winRes.playerWon, true);
   assert.equal(state.phase, 'finished');
   assert.equal(state.winnerColor, 'red');
-  assert.equal(state.unlockedMemories.length, 15);
+  assert.equal(state.unlockedMemories.length, 16);
 });
 
 test('three consecutive sixes forfeits turn', () => {
